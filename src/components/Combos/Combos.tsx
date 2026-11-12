@@ -19,12 +19,9 @@ import {
   StyledCombos,
   StyledInputFilter,
 } from "./Styles";
-import {
-  formatTemplateToString,
-  escapeRegExp,
-  IMAGESIZE_ENUM,
-} from "../../utility";
+import { formatTemplateToString, IMAGESIZE_ENUM } from "../../utility";
 import config from "../../config";
+import matchesSearch from "./matchesSearch";
 import useStrings from "../../hooks/useStrings.hook";
 
 const styles = {
@@ -376,9 +373,7 @@ class Combos extends React.Component<{ strings: Strings }> {
         selected={[...this.state.teamA, ...this.state.teamB].includes(hero.id)}
         teamAFull={this.state.teamA.length > 4}
         teamBFull={this.state.teamB.length > 4}
-        isFiltered={
-          !new RegExp(escapeRegExp(searchValue), "i").test(hero.localized_name)
-        }
+        isFiltered={!matchesSearch(hero, searchValue)}
       />
     ));
 
