@@ -15,6 +15,8 @@ import config from "../../../config";
 import { player_colors as playerColors } from "dotaconstants";
 import constants from "../../constants";
 import useStrings from "../../../hooks/useStrings.hook";
+import Table from "../../Table/Table";
+import mcs from "../matchColumns";
 import { LaningPage, PageSection, SummaryTeam, SummaryLevels, SummaryResult, UltimateSummary, HeatmapContainer, HeatmapPlayers } from "./StyledLaning";
 import Heading from "../../Heading/Heading";
 import tableStyles from "./LaningTable.module.css";
@@ -122,6 +124,45 @@ const Laning = ({ match }: LaningProps) => {
   };
 
   const renderSummaryTime = (minute: number) => <span className="summary-time"><AccessTimeIcon aria-hidden="true" />{minute}:00</span>;
+
+  const TimestampSubtitle = () => {
+    return (
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 4,
+          color: constants.textColorSecondary,
+          fontWeight: 400,
+        }}
+      >
+        <span aria-hidden="true">·</span>
+        <AccessTimeIcon
+          aria-hidden="true"
+          style={{ fill: constants.colorBlue }}
+        />
+        10:00
+      </span>
+    );
+  };
+
+  /**
+   * Compares players by ascending lane number when they are on the same team.
+   * @param r1 First player to compare.
+   * @param r2 Second player to compare.
+   * @returns The difference between lane numbers for teammates, or 1 for opposing players.
+   */
+  const defaultSort = (r1: any, r2: any) => {
+    if (r1.isRadiant !== r2.isRadiant) {
+      return 1;
+    }
+
+    return r1.lane - r2.lane;
+  };
+
+  const { laningColumns } = mcs(strings);
+  const tableData = [...match.players].sort(defaultSort);
+
   return (
     <LaningPage>
       <PageSection aria-label={strings.laning_summary}>
@@ -223,8 +264,19 @@ const Laning = ({ match }: LaningProps) => {
         </UltimateSummary>
       </PageSection>
       <PageSection aria-label={strings.heading_laning}>
-        <Heading className="laning-heading" title={strings.laning_phase} subtitle={<span style={{ display: "inline-flex", alignItems: "center", gap: 4, color: constants.textColorSecondary, fontWeight: 400 }}><span aria-hidden="true">·</span><AccessTimeIcon aria-hidden="true" style={{ fill: constants.colorBlue }} />10:00</span>} />
+        <Heading className="laning-heading" title={strings.laning_phase} subtitle={<TimestampSubtitle />} />
         <LaningTable match={match} />
+      </PageSection>
+      <PageSection>
+        <Heading
+          title={strings.heading_laning}
+          subtitle={<TimestampSubtitle />}
+        />
+        <div className="laningTableSpacer" style={{ marginTop: 12 }} />
+        <Table
+          data={tableData}
+          columns={laningColumns({ selectedPlayer }, setSelectedPlayer)}
+        />
       </PageSection>
       <PageSection aria-label={strings.th_map}>
         <Heading
