@@ -791,13 +791,6 @@ const LaningExperimental = ({ match }: LaningProps) => {
         </HeatmapContainer>
       </PageSection>
       <LaningEvents match={match} />
-      <RoleComparison match={match} />
-      <PageSection aria-label={strings.laning_hero_comparison}>
-        <HeroComparison match={match} />
-      </PageSection>
-      <PageSection aria-label={strings.laning_team_share_heading}>
-        <NetWorthShare match={match} />
-      </PageSection>
       {hasGraphData(match, "networth", 10) && (
         <PageSection
           className="laning-chart-section"
@@ -830,7 +823,6 @@ const LaningExperimental = ({ match }: LaningProps) => {
           <MatchGraph match={match} type="lh" maxMinute={10} />
         </PageSection>
       )}
-      <LastHitsTable match={match} />
     </LaningPage>
   );
 };
