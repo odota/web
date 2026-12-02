@@ -1146,38 +1146,12 @@ export default (strings: Strings, beta = false) => {
       ),
     },
     {
-      displayName: strings.laning_role,
-      tooltip: strings.laning_role_hint,
-      field: "laning_role",
-      sortFn: true,
-      displayFn: (row: MatchPlayer, column: any, field: any) =>
-        field ?? strings.laning_unknown_role,
-    },
-
-    {
       displayName: strings.th_lane_efficiency,
       tooltip: strings.tooltip_lane_efficiency,
       field: "lane_efficiency",
       sortFn: true,
       displayFn: (row: MatchPlayer, column: any, field: any) =>
         field ? `${(field * 100).toFixed(2)}%` : "-",
-      relativeBars: true,
-      sumFn: true,
-    },
-    {
-      displayName: strings.th_level_ten,
-      tooltip: strings.tooltip_level_ten,
-      field: "level_ten",
-      sortFn: true,
-      displayFn: (row: MatchPlayer, column: any, field: any) => field ?? "-",
-      relativeBars: true,
-    },
-    {
-      displayName: strings.th_net_worth_ten,
-      tooltip: strings.tooltip_net_worth_ten,
-      field: "net_worth_ten",
-      sortFn: true,
-      displayFn: (row: MatchPlayer, column: any, field: any) => field ?? "-",
       relativeBars: true,
       sumFn: true,
     },
