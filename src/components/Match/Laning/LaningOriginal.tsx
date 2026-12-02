@@ -75,7 +75,11 @@ class Laning extends React.Component<LaningProps, { selectedPlayer: number }> {
           />
         </StyledFlexElement>
         <StyledFlexElement>
-          <Graph match={match} selectedPlayer={this.state.selectedPlayer} />
+          <Graph
+            match={match}
+            selectedPlayer={this.state.selectedPlayer}
+            metric="networth"
+          />
         </StyledFlexElement>
       </StyledFlexContainer>
     );
