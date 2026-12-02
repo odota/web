@@ -732,17 +732,6 @@ const LaningExperimental = ({ match }: LaningProps) => {
         />
         <LaningTable match={match} />
       </PageSection>
-      <PageSection>
-        <Heading
-          title={strings.heading_laning}
-          subtitle={<TimestampSubtitle />}
-        />
-        <div className="laningTableSpacer" style={{ marginTop: 12 }} />
-        <Table
-          data={tableData}
-          columns={laningColumns({ selectedPlayer }, setSelectedPlayer)}
-        />
-      </PageSection>
       <PageSection aria-label={strings.th_map}>
         <Heading title={strings.th_map} />
         <HeatmapContainer>
