@@ -1022,6 +1022,8 @@
   "tooltip_net_worth_ten": "第10分钟时的英雄总资产",
   "th_level_ten": "10分钟等级",
   "tooltip_level_ten": "第10分钟时的英雄等级",
+  "th_kda_ten": "10分钟K/D/A",
+  "tooltip_kda_ten": "截至第10分钟的英雄击杀、死亡和助攻次数",
   "tooltip_biggest_hit": "对英雄造成的最大单次伤害",
   "tooltip_damage_dealt": "使用物品或技能造成的最大伤害",
   "tooltip_damage_received": "受到物品或技能的最大伤害",

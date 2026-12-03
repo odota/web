@@ -11,6 +11,7 @@ import {
   StyledFlexElementFullWidth,
 } from "../StyledMatch";
 import Graph from "./Graph";
+import { getPlayerRoles } from "./laning.utils";
 import config from "../../../config";
 
 type LaningProps = {
@@ -43,7 +44,6 @@ class Laning extends React.Component<LaningProps, { selectedPlayer: number }> {
   render() {
     const { match, strings } = this.props;
     const { laningColumns } = mcs(strings);
-
     const tableData = [...match.players].sort(this.defaultSort);
 
     return (
@@ -52,7 +52,7 @@ class Laning extends React.Component<LaningProps, { selectedPlayer: number }> {
           <Heading title={strings.heading_laning} />
           <Table
             data={tableData}
-            columns={laningColumns(this.state, this.setSelectedPlayer)}
+            columns={laningColumns(this.state, this.setSelectedPlayer, getPlayerRoles(match.players))}
           />
         </StyledFlexElementFullWidth>
         <StyledFlexElement>

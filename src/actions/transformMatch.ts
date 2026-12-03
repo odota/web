@@ -8,6 +8,11 @@ import {
 import analyzeMatch from "./analyzeMatch";
 import store from "../store";
 import { ability_ids as abilityIds } from "dotaconstants";
+import {
+  getLevelAtMinute,
+  getStatAtMinute,
+} from "../components/Match/Laning/laning.utils";
+import { getReplayKDA } from "../components/Match/Laning/replay.utils";
 
 let expandedUnitNames: Record<string, string> | null = null;
 
@@ -212,6 +217,22 @@ function transformMatch(m: any) {
       newPlayer.cs_t = csT.filter(
         (el: number, i: number) => player.times[i] >= 0,
       );
+    }
+
+    // For matches that reach 10:00, derive each player's level and net worth
+    // from XP and gold history, and cumulative K/D/A from timed replay data.
+    const laneSummaryMinute = 10;
+    if (m.duration >= laneSummaryMinute * 60) {
+      const [kills, deaths, assists] = getReplayKDA(player, laneSummaryMinute);
+      newPlayer.level_ten = getLevelAtMinute(newPlayer, laneSummaryMinute);
+      newPlayer.net_worth_ten = getStatAtMinute(
+        newPlayer,
+        "gold_t",
+        laneSummaryMinute,
+      );
+      newPlayer.kills_ten = kills;
+      newPlayer.deaths_ten = deaths;
+      newPlayer.assists_ten = assists;
     }
 
     // compute damage to towers/rax/roshan

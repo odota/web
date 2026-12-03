@@ -472,3 +472,24 @@
   font-weight: 600;
   line-height: 1.5;
 }
+.laningRole {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.laningLaneWon {
+  display: block;
+  color: var(--od-color-success);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.laningRoleIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background-image: url("/assets/images/dota2/role-icons.png");
+  background-size: 500% auto;
+  background-repeat: no-repeat;
+}

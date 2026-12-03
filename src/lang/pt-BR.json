@@ -1022,6 +1022,8 @@
   "tooltip_net_worth_ten": "Patrimônio líquido aos 10 minutos",
   "th_level_ten": "Nível aos 10 min",
   "tooltip_level_ten": "Nível aos 10 minutos",
+  "th_kda_ten": "K/M/A aos 10 min",
+  "tooltip_kda_ten": "Abates, mortes e assistências do herói até os 10 minutos",
   "tooltip_biggest_hit": "Instância maior de dano em um herói",
   "tooltip_damage_dealt": "Dano causado a heróis por itens/habilidades",
   "tooltip_damage_received": "Dano recebido de heróis por itens/habilidades",

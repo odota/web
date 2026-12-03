@@ -261,10 +261,34 @@ const knownLanes = [PhysicalLane.Bottom, PhysicalLane.Middle, PhysicalLane.Top, 
  * player_slot identifies the player, not their inferred role.
  * @returns Assigned roles only; an absent slot represents an undetermined role.
  * @example
- * Input: one identifiable Radiant midlaner with player_slot: 2.
- * ```ts
- * getPlayerRoles([midPlayer]); // Map { 2 => "midlane" }
- * ```
+ * const players = [
+ *   { player_slot: 0, isRadiant: true, lane: 1, is_roaming: false, lh_t: [0, 0, 0, 1, 1, 4, 4, 6, 6, 7, 7] },
+ *   { player_slot: 1, isRadiant: true, lane: 2, is_roaming: false, lh_t: [0, 2, 8, 14, 22, 25, 33, 41, 49, 56, 58] },
+ *   { player_slot: 2, isRadiant: true, lane: 3, is_roaming: false, lh_t: [0, 0, 4, 10, 10, 19, 23, 27, 41, 53, 77] },
+ *   { player_slot: 3, isRadiant: true, lane: 3, is_roaming: true, lh_t: [1, 2, 2, 2, 3, 4, 4, 5, 7, 7, 8] },
+ *   { player_slot: 4, isRadiant: true, lane: 1, is_roaming: false, lh_t: [0, 2, 9, 15, 21, 34, 43, 51, 56, 63, 64] },
+ *   { player_slot: 128, isRadiant: false, lane: 3, is_roaming: false, lh_t: [0, 0, 9, 17, 31, 38, 46, 52, 56, 68, 77] },
+ *   { player_slot: 129, isRadiant: false, lane: 2, is_roaming: false, lh_t: [0, 3, 7, 15, 23, 29, 39, 43, 47, 61, 62] },
+ *   { player_slot: 130, isRadiant: false, lane: 1, is_roaming: false, lh_t: [0, 0, 4, 10, 14, 14, 23, 26, 30, 34, 34] },
+ *   { player_slot: 131, isRadiant: false, lane: 1, is_roaming: false, lh_t: [0, 0, 1, 1, 3, 4, 8, 9, 9, 10, 10] },
+ *   { player_slot: 132, isRadiant: false, lane: 3, is_roaming: false, lh_t: [0, 0, 1, 1, 1, 1, 1, 2, 3, 3, 3] },
+ * ] as MatchPlayer[]
+ * new Map([
+ *   [1, "midlane"],
+ *   [4, "carry"],
+ *   [0, "hardSupport"],
+ *   [2, "offlane"],
+ *   [3, "softSupport"],
+ *   [129, "midlane"],
+ *   [128, "carry"],
+ *   [132, "hardSupport"],
+ *   [130, "offlane"],
+ *   [131, "softSupport"],
+ * ])
+ * const rolesBySlot = getPlayerRoles(players)
+ * rolesBySlot.get(1) // "midlane"
+ * rolesBySlot.get(3) // "softSupport"
+ * rolesBySlot.get(128) // "carry"
  */
 export const getPlayerRoles = (players: MatchPlayer[]) => {
   const assignments = [true, false].flatMap((isRadiant) => {
