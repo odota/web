@@ -29,16 +29,6 @@ const getBuildingData = (startTime: number) => {
   return buildingData?.data || buildingDataByPatch[0].data;
 };
 
-const buildingsHealth = {
-  tower1: 1300,
-  tower2: 1600,
-  tower3: 1600,
-  tower4: 1600,
-  melee_rax: 1500,
-  range_rax: 1200,
-  fort: 4200,
-};
-
 const BuildingMap = ({ match }: { match: Match }) => {
   const strings = useStrings();
   if (!match || match.tower_status_radiant === undefined) {
@@ -96,11 +86,7 @@ const BuildingMap = ({ match }: { match: Match }) => {
         hero_id: player.hero_id,
         damage: player.damage[key],
       }));
-    let damageByCreeps = damage.map((player) => player.damage).reduce(sum, 0);
-    damageByCreeps =
-      //@ts-expect-error
-      buildingsHealth[type === "tower" ? `tower${tier}` : type] -
-      damageByCreeps;
+    const heroDamage = damage.map((player) => player.damage).reduce(sum, 0);
 
     const props = {
       key: buildingData[i].id,
@@ -154,7 +140,7 @@ const BuildingMap = ({ match }: { match: Match }) => {
                     <div
                       key={player.hero_id}
                       style={{
-                        width: `${(Number(player.damage) * 100) / buildingsHealth[(type === "tower" ? `tower${tier}` : type) as keyof typeof buildingsHealth]}%`,
+                        width: `${(Number(player.damage) * 100) / heroDamage}%`,
                         backgroundColor:
                           playerColors[
                             player.player_slot as unknown as keyof typeof playerColors
@@ -212,7 +198,7 @@ const BuildingMap = ({ match }: { match: Match }) => {
                         )}
                     </div>
                   ))}
-                  {damageByCreeps > 0 && bits[i] !== "1" && (
+                  {!destroyedBy && bits[i] !== "1" && (
                     <div className={styles.creeps}>
                       <img
                         src="/assets/images/blank-1x1.gif"
@@ -224,9 +210,6 @@ const BuildingMap = ({ match }: { match: Match }) => {
                           backgroundSize: "contain",
                         }}
                       />
-                      <span className={styles.damageValue}>
-                        {damageByCreeps}
-                      </span>
                       <span
                         style={{
                           color:
@@ -238,11 +221,9 @@ const BuildingMap = ({ match }: { match: Match }) => {
                       >
                         creeps
                       </span>
-                      {!destroyedBy && (
-                        <span className={styles.lasthit}>
-                          {strings.building_lasthit}
-                        </span>
-                      )}
+                      <span className={styles.lasthit}>
+                        {strings.building_lasthit}
+                      </span>
                     </div>
                   )}
                 </div>
