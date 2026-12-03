@@ -812,6 +812,7 @@ const LaningExperimental = ({ match }: LaningProps) => {
           <MatchGraph match={match} type="lh" maxMinute={10} />
         </PageSection>
       )}
+      <RoleComparison match={match} />
     </LaningPage>
   );
 };
