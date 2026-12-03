@@ -14,6 +14,7 @@ import styles from "./LaningTable.module.css";
 type LaningPlayer = MatchPlayer & { lane_role?: number; line_win?: boolean };
 
 const roleIconPositions = { carry: 0, midlane: 25, offlane: 50, softSupport: 75, hardSupport: 100 };
+const kdaFields = ["kills_ten", "deaths_ten", "assists_ten"] as const;
 
 const roleTooltipSlots = {
   tooltip: {
@@ -68,7 +69,7 @@ const LaningTable = ({ match }: { match: Match }) => {
       </div>
       <div className="table-scroll"><table>
         <thead>
-          <tr><th className="player">{strings.th_players}</th><th className="role-cell">{strings.laning_role}</th><th>{strings.th_lane}</th><th className="heroes-cell">{strings.th_heroes}</th><th><Tooltip title="Full-match kills / deaths / assists" arrow slotProps={roleTooltipSlots}><span>KDA</span></Tooltip></th><th className="level">{strings.heading_level}</th>{metrics.slice(1).map((m) => <th className={m.color} key={m.label}>{m.label}</th>)}</tr>
+          <tr><th className="player">{strings.th_players}</th><th className="role-cell">{strings.laning_role}</th><th>{strings.th_lane}</th><th className="heroes-cell">{strings.th_heroes}</th><th><Tooltip title={strings.tooltip_kda_ten} arrow slotProps={roleTooltipSlots}><span>K/D/A</span></Tooltip></th><th className="level">{strings.heading_level}</th>{metrics.slice(1).map((m) => <th className={m.color} key={m.label}>{m.label}</th>)}</tr>
         </thead>
         <tbody>{players.map((player) => {
           const hero = heroes[player.hero_id];
@@ -84,13 +85,13 @@ const LaningTable = ({ match }: { match: Match }) => {
             <td className="role-cell">{role ? <span className="role-label"><Tooltip title={roleLabels[role]} arrow placement="top" enterDelay={150} slotProps={roleTooltipSlots}><span className="role-icon" role="img" aria-label={roleLabels[role]} tabIndex={0} style={{ backgroundPosition: `${roleIconPositions[role]}% center` }} /></Tooltip><span className="role-name">{roleLabels[role]}</span></span> : strings.laning_unknown_role}</td>
             <td className="lane-cell">{player.line_win && <small className="lane-won">{strings.laning_won}</small>}{strings[`lane_role_${player.lane_role}` as keyof Strings] ?? strings.laning_unknown_lane}{player.is_roaming && <small>{strings.roaming}</small>}</td>
             <td className="heroes-cell"><div className="matchup">{lanePlayers.filter((p) => p.isRadiant === radiant).map((p) => heroIcon(p, true))}{lanePlayers.length > 0 && <span>vs</span>}{lanePlayers.filter((p) => p.isRadiant !== radiant).map((p) => heroIcon(p, false))}</div></td>
-            <td className="kda">{formatStat(player.kills)} / {formatStat(player.deaths)} / {formatStat(player.assists)}</td>
+            <td className="kda">{kdaFields.map((field) => formatStat(player[field])).join(" / ")}</td>
             {renderMetric(metrics[0], 0)}
             {metrics.slice(1).map((metric, index) => renderMetric(metric, index + 1))}
 
           </tr>;
         })}</tbody>
-        <tfoot><tr><td colSpan={4} /><td className="kda">{formatStat(total(players, (p) => Number.isFinite(p.kills) ? p.kills : null))} / {formatStat(total(players, (p) => Number.isFinite(p.deaths) ? p.deaths : null))} / {formatStat(total(players, (p) => Number.isFinite(p.assists) ? p.assists : null))}</td><td className="level">{formatStat(total(players, metrics[0].value))}<TooltipMetricIcon metric="xp" /></td>{metrics.slice(1).map((m) => <td className={m.color} key={m.label}>{formatStat(total(players, m.value))}<TooltipMetricIcon metric={m.color} /></td>)}</tr></tfoot>
+        <tfoot><tr><td colSpan={4} /><td className="kda">{kdaFields.map((field) => formatStat(total(players, (player) => player[field] ?? null))).join(" / ")}</td><td className="level">{formatStat(total(players, metrics[0].value))}<TooltipMetricIcon metric="xp" /></td>{metrics.slice(1).map((m) => <td className={m.color} key={m.label}>{formatStat(total(players, m.value))}<TooltipMetricIcon metric={m.color} /></td>)}</tr></tfoot>
       </table></div>
     </TeamTable>;
   })}</>;
