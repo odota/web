@@ -37,7 +37,6 @@ import {
   StyledUnusedItem,
   StyledAghanimsBuffs,
   StyledLevel,
-  StyledLineWinnerSpan,
   StyledPlayerColor,
 } from "./StyledMatch";
 import sword from "../Icons/Sword.svg";
@@ -47,6 +46,13 @@ import HeroImage from "./../Visualizations/HeroImage";
 import ItemTooltip from "../ItemTooltip/ItemTooltip";
 import config from "../../config";
 import { items } from "dotaconstants";
+import {
+  getRoleLabels,
+  rolePositions,
+  type LaneRole,
+  type StatPlayer,
+} from "./Laning/laning.utils";
+import styles from "./StyledMatch.module.css";
 
 const heroNames = getHeroesById();
 const parsedBenchmarkCols = ["lhten", "stuns_per_min"];
@@ -1094,7 +1100,12 @@ export default (strings: Strings, beta = false) => {
     },
   ];
 
-  const laningColumns = (currentState: any, setSelectedPlayer: Function) => [
+  const roleLabels = getRoleLabels(strings);
+  const laningColumns = (
+    currentState: any,
+    setSelectedPlayer: Function,
+    rolesBySlot: ReadonlyMap<number, LaneRole>,
+  ) => [
     {
       displayFn: (row: MatchPlayer) => (
         <RadioButton
@@ -1132,18 +1143,79 @@ export default (strings: Strings, beta = false) => {
     },
     heroTdColumn,
     {
+      displayName: strings.laning_role,
+      tooltip: strings.laning_role_hint,
+      field: "laning_role",
+      description: "Shows Carry | Midlane | Offlane | Soft Support | Hard Support for Role value",
+      sortFn: (row: MatchPlayer) => {
+        // @example rolesBySlot.get(2) // "midlane"
+        const role = rolesBySlot.get(row.player_slot);
+        return role ? rolePositions[role] : null;
+      },
+      displayFn: (row: MatchPlayer) => {
+        // @example rolesBySlot.get(2) // "midlane"
+        const role = rolesBySlot.get(row.player_slot);
+        if (!role) return strings.laning_unknown_role;
+        // Shows the role icon and label for the player's laning role
+        return (
+          <span className={styles.laningRole}>
+            <span
+              aria-hidden="true"
+              className={styles.laningRoleIcon}
+              style={{ backgroundPosition: `${(rolePositions[role] - 1) * 25}% center` }}
+            />
+            {roleLabels[role]}
+          </span>
+        );
+      },
+    },
+    {
       displayName: strings.th_lane,
       tooltip: strings.tooltip_lane,
       field: "lane_role",
       sortFn: true,
-      displayFn: (row: MatchPlayer, column: any, field: any) => (
+      displayFn: (row: StatPlayer, column: any, field: any) => (
         <div>
+          {row.line_win && (
+            <small className={styles.laningLaneWon} title={strings.tooltip_win_lane}>
+              {strings.laning_won}
+            </small>
+          )}
           <span>{strings[`lane_role_${field}` as keyof Strings]}</span>
           {row.is_roaming && (
             <span style={subTextStyle}>{strings.roaming}</span>
           )}
         </div>
       ),
+    },
+    {
+      displayName: strings.th_level_ten,
+      tooltip: strings.tooltip_level_ten,
+      field: "level_ten",
+      sortFn: true,
+      displayFn: (row: MatchPlayer, column: any, field: number | null | undefined) =>
+        field ?? "-",
+      relativeBars: true,
+    },
+    {
+      displayName: strings.th_net_worth_ten,
+      tooltip: strings.tooltip_net_worth_ten,
+      field: "net_worth_ten",
+      sortFn: true,
+      displayFn: (row: MatchPlayer, column: any, field: number | null | undefined) =>
+        field ?? "-",
+      relativeBars: true,
+      sumFn: true,
+    },
+    {
+      displayName: strings.th_kda_ten,
+      tooltip: strings.tooltip_kda_ten,
+      field: "kills_ten",
+      sortFn: true,
+      displayFn: (row: MatchPlayer) =>
+        [row.kills_ten, row.deaths_ten, row.assists_ten]
+          .map((value) => value ?? "-")
+          .join("/"),
     },
     {
       displayName: strings.th_lane_efficiency,
@@ -1155,7 +1227,6 @@ export default (strings: Strings, beta = false) => {
       relativeBars: true,
       sumFn: true,
     },
-
     {
       displayName: strings.th_lhten,
       tooltip: strings.tooltip_lhten,
@@ -1181,18 +1252,6 @@ export default (strings: Strings, beta = false) => {
       sparkline: true,
       strings,
       width: 200,
-    },
-    {
-      displayName: strings.th_win_lane,
-      tooltip: strings.tooltip_win_lane,
-      field: "line_win",
-      sortFn: true,
-      displayFn: (row: MatchPlayer, column: any, field: any) =>
-        field && (
-          <StyledLineWinnerSpan title={strings.tooltip_win_lane}>
-            {strings.laning_won}
-          </StyledLineWinnerSpan>
-        ),
     },
   ];
 

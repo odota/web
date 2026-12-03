@@ -1102,6 +1102,8 @@
   "tooltip_net_worth_ten": "Net worth at 10 minutes",
   "th_level_ten": "LVL@10",
   "tooltip_level_ten": "Level at 10 minutes",
+  "th_kda_ten": "K/D/A@10",
+  "tooltip_kda_ten": "Hero kills, deaths, and assists by 10 minutes",
   "tooltip_biggest_hit": "Largest instance of damage on a hero",
   "tooltip_damage_dealt": "Damage dealt to heroes by items/abilities",
   "tooltip_damage_received": "Damage received from heroes by items/abilities",

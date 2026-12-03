@@ -5,6 +5,17 @@
   min-width: 0;
 }
 
+.versionToggle.versionToggle.versionToggle {
+  align-self: flex-end;
+  width: auto;
+  margin-top: 0;
+}
+
+.versionToggle :global(.MuiToggleButtonGroup-grouped.MuiToggleButton-root) {
+  padding: 4px 10px;
+  min-height: 28px;
+}
+
 .laningPage :global(.laning-tooltip) {
   font-size: 16px;
 }

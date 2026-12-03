@@ -98,6 +98,9 @@ type MatchPlayer = {
   damage_taken: Record<string, number>;
   kills_log: any[];
   deaths_log: any[];
+  kills_ten?: number | null;
+  deaths_ten?: number | null;
+  assists_ten?: number | null;
   player_slot: number;
   damage: Record<string, any>;
   name: string;
