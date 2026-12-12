@@ -13,7 +13,6 @@ import HeroImage from "../Visualizations/HeroImage";
 import TableSkeleton from "../Skeletons/TableSkeleton";
 import Heading from "../Heading/Heading";
 import ExplorerOutputSection from "./../Explorer/ExplorerOutputSection";
-import getQueryString from "./getQueryString";
 import {
   StyledHeroSelector,
   StyledSelectedHeroes,
@@ -276,74 +275,73 @@ class Combos extends React.Component<{ strings: Strings }> {
     });
   };
 
-  buildQueryString = () => {
-    const { teamA, teamB } = this.state;
-    return getQueryString(teamA, teamB);
-  };
-
   handleResponse = (json: any) => {
-    let data = json;
     const { teamA, teamB } = this.state;
 
-    if (Array.isArray(data)) {
-      // rearrange order of heroes so the results are displayed in the same order as selection
-      data.forEach((row: any) => {
-        if (!row.teama.includes(teamA[0]) && !row.teamb.includes(teamB[0])) {
-          const temp = row.teama;
-          row.teama = row.teamb;
-          row.teamb = temp;
-          row.teamawin = !row.teamawin;
-        }
-        row.teama.sort(
-          (a: number, b: number) => teamA.indexOf(b) - teamA.indexOf(a),
-        );
-        row.teama = [
-          ...row.teama.slice(teamA.length, 5),
-          ...row.teama.slice(0, teamA.length),
-        ];
-        row.teamb.sort(
-          (a: number, b: number) => teamB.indexOf(a) - teamB.indexOf(b),
-        );
-        row.teamb = [
-          ...row.teamb.slice(5 - teamB.length, 5),
-          ...row.teamb.slice(0, 5 - teamB.length),
-        ];
+    if (!Array.isArray(json)) {
+      this.setState({
+        queryResult: { rows: [], fields: [], err: json?.error || "" },
+        loading: false,
       });
+      return;
     }
 
-    if (this.state.queryType === "public") {
-      // adapt json format so ExplorerOutputSection can process it
-      data = {};
-      data.rows = json.map((el: any) => ({
+    // rearrange order of heroes so the results are displayed in the same order as selection
+    json.forEach((row: any) => {
+      if (!row.teama.includes(teamA[0]) && !row.teamb.includes(teamB[0])) {
+        const temp = row.teama;
+        row.teama = row.teamb;
+        row.teamb = temp;
+        row.teamawin = !row.teamawin;
+      }
+      row.teama.sort(
+        (a: number, b: number) => teamA.indexOf(b) - teamA.indexOf(a),
+      );
+      row.teama = [
+        ...row.teama.slice(teamA.length, 5),
+        ...row.teama.slice(0, teamA.length),
+      ];
+      row.teamb.sort(
+        (a: number, b: number) => teamB.indexOf(a) - teamB.indexOf(b),
+      );
+      row.teamb = [
+        ...row.teamb.slice(5 - teamB.length, 5),
+        ...row.teamb.slice(0, 5 - teamB.length),
+      ];
+    });
+
+    // adapt json format so ExplorerOutputSection can process it
+    const data = {
+      rows: json.map((el: any) => ({
         ...el,
         team_a_win: el.teamawin,
         team_a_composition: el.teama,
         team_b_composition: el.teamb,
-      }));
-      data.rowCount = json.length;
-      data.fields = [
+      })),
+      rowCount: json.length,
+      fields: [
         "match_id",
         "start_time",
         "team_a_composition",
         "team_b_composition",
       ].map((el) => ({
         name: el,
-      }));
-    }
+      })),
+      err: "",
+    };
     this.setState({ queryResult: data, loading: false });
   };
 
   sendRequest = () => {
-    const { teamA, teamB } = this.state;
+    const { teamA, teamB, queryType } = this.state;
 
     this.setState({ loading: true }, async () => {
       const response = await fetch(
-        `${config.VITE_API_HOST}/api/` +
-          `${
-            this.state.queryType === "pro"
-              ? `explorer?sql=${encodeURIComponent(this.buildQueryString())}`
-              : `findMatches?${querystring.stringify({ teamA, teamB })}`
-          }`,
+        `${config.VITE_API_HOST}/api/findMatches?${querystring.stringify({
+          teamA,
+          teamB,
+          ...(queryType === "pro" ? { pro: true } : {}),
+        })}`,
       );
       const json = await response.json();
       this.handleResponse(json);
