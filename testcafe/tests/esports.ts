@@ -30,7 +30,9 @@ const responses: Record<string, unknown> = {
 };
 const mock = RequestMock().onRequestTo(/api.opendota.com\/api\//).respond((req, res) => {
   const path = new URL(req.url).pathname.replace("/api/", "");
-  res.headers["Access-Control-Allow-Origin"] = "*";
+  // The app fetches with credentials: "include", and browsers reject "*" for credentialed requests
+  res.headers["Access-Control-Allow-Origin"] = "http://localhost:5000";
+  res.headers["Access-Control-Allow-Credentials"] = "true";
   res.setBody(JSON.stringify(responses[path] || []));
 });
 
@@ -39,18 +41,18 @@ fixture`Esports hub`.page`http://localhost:5000/esports`.requestHooks(mock);
 test("overview combines professional data and links to tournament history", async (t) => {
   await t.expect(Selector(".top-heading .title").innerText).eql("Esports");
   await t.expect(Selector("a").withText("Test Championship").exists).ok();
-  await t.expect(Selector("td").withText("2 – 0").exists).ok();
+  await t.expect(Selector("summary strong").withText("2 : 0").exists).ok();
   await t.expect(Selector("a").withText("Test Pro").exists).notOk();
   await t.expect(Selector("a").withText("Anti-Mage").exists).ok();
   await t.click(Selector("a").withAttribute("href", "/esports/leagues/42").nth(0));
   await t.expect(Selector(".top-heading .title").innerText).eql("Test Championship");
   await t.expect(Selector("a").withAttribute("href", "/matches/101").exists).ok();
   await t.expect(Selector(".series-games").withText("#7").exists).ok();
-  await t.expect(Selector("summary").withText("BO3").exists).ok();
+  await t.expect(Selector("summary").withText("BEST OF 3").exists).ok();
   await t.expect(Selector(".series-games a").withText("Game 1").visible).ok();
 });
 
-test.page`http://localhost:5000/esports/tournaments`("directory displays all tiers and filters by name and tier", async (t) => {
+test("directory displays all tiers and filters by name and tier", async (t) => {
   await t.expect(Selector("td").withText("Test Championship").exists).ok();
   await t.expect(Selector("td").withText("Professional Cup").exists).ok();
   await t.expect(Selector("td").withText("Amateur Cup").exists).ok();
@@ -58,23 +60,23 @@ test.page`http://localhost:5000/esports/tournaments`("directory displays all tie
   await t.expect(Selector("td").withText("Professional Cup").exists).notOk();
   await t.typeText(Selector("input").withAttribute("type", "text").nth(-1), "nonexistent tournament");
   await t.expect(Selector("p").withText("No results found.").exists).ok();
-});
+}).page("http://localhost:5000/esports/tournaments");
 
-test.page`http://localhost:5000/esports/players`("professional player directory links to profiles", async (t) => {
+test("professional player directory links to profiles", async (t) => {
   await t.expect(Selector("a").withAttribute("href", "/players/5").innerText).eql("Test Pro");
-});
+}).page("http://localhost:5000/esports/players");
 
 test("series logos fall back to the team detail endpoint", async (t) => {
   const seriesPanel = Selector("section").withText("Recent series");
   await t.expect(seriesPanel.find("img").withAttribute("src", detailLogo).exists).ok();
 });
 
-test.page`http://localhost:5000/esports/leagues/43`("historical tournaments use league history and show tournament details", async (t) => {
+test("historical tournaments use league history and show tournament details", async (t) => {
   await t.expect(Selector(".top-heading .title").innerText).eql("Professional Cup");
   await t.expect(Selector("h2").withText("Professional Cup").exists).ok();
   await t.expect(Selector("dt").withText("First recorded match").exists).ok();
   await t.expect(Selector("h2").withText("Participating teams").exists).ok();
-  await t.expect(Selector("summary strong").withText("2 – 0").exists).ok();
-  await t.expect(Selector(".series-games a").withText("Game 1 · 201").visible).ok();
-  await t.expect(Selector(".series-games a").withText("Game 2 · 202").visible).ok();
-});
+  await t.expect(Selector("summary strong").withText("2 : 0").exists).ok();
+  await t.expect(Selector(".series-games a").withAttribute("href", "/matches/201").withText("Game 1").visible).ok();
+  await t.expect(Selector(".series-games a").withAttribute("href", "/matches/202").withText("Game 2").visible).ok();
+}).page("http://localhost:5000/esports/leagues/43");
