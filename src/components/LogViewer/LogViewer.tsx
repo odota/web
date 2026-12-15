@@ -19,7 +19,7 @@ interface AnsiSpan {
   style?: React.CSSProperties;
 }
 
-const MAX_LINES = 5000;
+const MAX_LINES = 10000;
 const ESTIMATED_ROW_HEIGHT = 18;
 const OVERSCAN_PX = 240;
 

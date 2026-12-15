@@ -339,17 +339,9 @@ const Status = () => {
     };
     update();
     const statusInterval = window.setInterval(update, 10000);
-    const logsInterval = window.setInterval(
-      () => {
-        // Periodically clear the logs and reconnect
-        setTs(Number(new Date()));
-      },
-      1 * 60 * 1000,
-    );
     return () => {
       active = false;
       window.clearInterval(statusInterval);
-      window.clearInterval(logsInterval);
     };
   }, []);
 
