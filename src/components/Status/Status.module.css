@@ -137,25 +137,6 @@
   border-top-color: var(--od-color-golden);
 }
 
-.summaryHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.adminPill {
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-family: var(--od-font-family-futuristic);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: rgba(201, 175, 29, 0.16);
-  border: 1px solid rgba(201, 175, 29, 0.4);
-  color: var(--od-color-golden);
-}
-
 .revenueCell {
   color: var(--od-color-golden);
   font-weight: var(--od-font-weight-medium);

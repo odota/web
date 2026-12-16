@@ -44,14 +44,6 @@ const SECTION_TITLES: Record<string, string> = {
   region: "Region",
 };
 
-const ADMIN_SECTIONS = new Set([
-  "apiMetrics",
-  "retrieverRegistry",
-  "retrieverCounts",
-  "retrieverIPs",
-  "retrieverSteamIDs",
-]);
-
 const SECTION_ORDER = [
   "health",
   "counts",
@@ -268,7 +260,6 @@ const ExpandableTable = ({
   data,
   columns,
   wide = false,
-  adminOnly = false,
   ...rest
 }: any) => {
   const [expanded, setExpanded] = useState(false);
@@ -281,7 +272,6 @@ const ExpandableTable = ({
           <h2 className={styles.cardTitle}>{title}</h2>
           <span className={styles.countPill}>{data.length}</span>
         </div>
-        {adminOnly && <span className={styles.adminPill}>Admin</span>}
       </div>
       <div className={styles.tableWrap}>
         <Table data={visibleData} columns={columns} {...rest} />
@@ -419,7 +409,7 @@ const Status = () => {
   const lastApiStatus = state.last?.api_status;
   const loadTimes = state.current?.load_times;
 
-  // apiMetrics is populated by the backend only when the user is an admin.
+  // apiMetrics may be absent from the response.
   const apiRevenueSummary = useMemo(() => {
     const metrics = state.current?.apiMetrics;
     if (!metrics || typeof metrics !== "object") return null;
@@ -589,10 +579,7 @@ const Status = () => {
               className={`${styles.summaryCard} ${styles.summaryCardGold}`}
               title={`Estimated from ${apiRevenueSummary.totalCalls.toLocaleString()} billed API calls at $${API_UNIT_PRICE_USD.toFixed(2)} per ${API_BILLING_UNIT} calls`}
             >
-              <div className={styles.summaryHeader}>
-                <span className={styles.summaryLabel}>API Revenue (MTD)</span>
-                <span className={styles.adminPill}>Admin</span>
-              </div>
+              <span className={styles.summaryLabel}>API Revenue (MTD)</span>
               <span className={styles.summaryValue}>
                 <CountUp
                   start={apiRevenueSummary.lastTotalRevenue}
@@ -680,7 +667,6 @@ const Status = () => {
           {sections.map((propName) => {
             const title = formatSectionTitle(propName);
             const sectionVal = state.current[propName];
-            const adminOnly = ADMIN_SECTIONS.has(propName);
 
             if (propName === "retrieverRegistry") {
               return (
@@ -688,7 +674,6 @@ const Status = () => {
                   key={propName}
                   title={title}
                   wide
-                  adminOnly={adminOnly}
                   data={Object.values(sectionVal)}
                   columns={retrieverColumns}
                 />
@@ -710,7 +695,6 @@ const Status = () => {
                 <ExpandableTable
                   key={propName}
                   title={title}
-                  adminOnly={adminOnly}
                   data={data}
                   columns={apiMetricsColumns}
                 />
@@ -732,7 +716,6 @@ const Status = () => {
                 <ExpandableTable
                   key={propName}
                   title={title}
-                  adminOnly={adminOnly}
                   data={data}
                   columns={healthColumns}
                 />
@@ -749,7 +732,6 @@ const Status = () => {
               <ExpandableTable
                 key={propName}
                 title={title}
-                adminOnly={adminOnly}
                 data={data}
                 columns={baseColumns}
               />

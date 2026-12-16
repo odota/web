@@ -33,7 +33,7 @@ describe("Status", () => {
     vi.restoreAllMocks();
   });
 
-  it("hides API revenue and API Metrics for non-admin users", async () => {
+  it("hides API revenue and API Metrics when apiMetrics is not populated", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -56,7 +56,7 @@ describe("Status", () => {
     expect(queryByText("API Metrics")).toBeNull();
   });
 
-  it("renders admin-only API Revenue (MTD) card and per-account revenue when apiMetrics is populated", async () => {
+  it("renders API Revenue (MTD) card and per-account revenue when apiMetrics is populated", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -76,8 +76,9 @@ describe("Status", () => {
       }),
     );
 
-    const { findByText, getByText } = renderStatus();
+    const { findByText, getByText, queryByText } = renderStatus();
     await findByText("API Revenue (MTD)");
+    expect(queryByText("Admin")).toBeNull();
     await waitFor(() => {
       expect(getByText("$26.01")).toBeTruthy();
     });
