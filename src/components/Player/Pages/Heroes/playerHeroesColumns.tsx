@@ -11,7 +11,7 @@ export const playerHeroesOverviewColumns = (
     tooltip: strings.tooltip_hero_id,
     field: "hero_id",
     displayFn: displayHeroId,
-    sortFn: (row: any) => row.last_played,
+    sortFn: (row: any) => row.last_played_end || row.last_played,
   },
   {
     displayName: strings.th_games,

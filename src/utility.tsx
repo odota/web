@@ -790,7 +790,9 @@ export function displayHeroId(
         </div>
       );
     } else if (row.last_played) {
-      return <FromNowTooltip timestamp={row.last_played} />;
+      return (
+        <FromNowTooltip timestamp={row.last_played_end || row.last_played} />
+      );
     } else if (row.start_time) {
       return <FromNowTooltip timestamp={row.start_time} />;
     }
